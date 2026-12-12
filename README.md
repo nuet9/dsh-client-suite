@@ -1,6 +1,6 @@
 # Harness 客户端扩展套件
 
-面向 **Windows Desktop / DeepSeek Harness 0.2.2-rc.5 / Node.js ≥24.9**。这份套件整理了作者使用的扩展、可移植配置和软件环境：会话分类、提示词库、美术工具箱、公司生图/视频、专家入口、主对话与代理对话标签、请求统计，以及文件浏览、浏览器控制、开发、图表和定时任务等功能。
+面向 **Windows Desktop / DeepSeek Harness 0.2.2-rc.5 / Node.js ≥24.9**（2026-12-12 完整能力快照）。这份套件整理了作者当前使用的扩展、可移植配置和软件环境：会话分类与缩略图、提示词库、美术工具箱（含多源参考搜集 Yandex/花瓣/ArtStation/Film-Grab、Pinterest 队列、ComfyUI 工作流库与成果库）、Unreal Engine Funplay MCP、公司生图/视频、专家入口、主对话与代理对话标签、请求统计，以及文件浏览、浏览器控制、开发、图表和定时任务等功能。
 
 - [下载最新正式 Release](https://github.com/nuet9/dsh-client-suite/releases/latest)：选带日期的完整部署 ZIP，不是 GitHub 自动生成的 Source code ZIP。
 - [中文功能操作 PPT](docs/Harness-使用指南.pptx)：标注用户提供的真实入口裁图，其他入口用示意或示例；逐项说明入口、用法、场景和收益。
@@ -22,9 +22,9 @@
 
 ## 发布范围
 
-- [功能清单](feature-inventory.json) · [安装范围](manifest.json)：52 个来源 bundle（32 份源码、2 个内置、11 个官方引用、7 个注册表引用）。旧子代理安全默认值的运行插件仍停用，不进入默认计划；过时的停用依赖不分发。
-- [部署模板](scripts/deployment.example.json)：只填所选插件需要的字段；[外部依赖](scripts/external-dependencies.json)另行准备。
-- [六项便携技能](skills/README.md)：照片建模、Tripo 处理、Pinterest 选图、公司生图、概念建模与工业白模对形。
+- [功能清单](feature-inventory.json) · [安装范围](manifest.json)：53 个来源 bundle（33 份源码、2 个内置、11 个官方引用、7 个注册表引用）。较 2026-11-24 快照新增 `@local/funplay-unreal-mcp`（Unreal Engine 项目级 MCP 桥，支持自动解析准备目录内脚本路径），升级 `@local/art-toolbox` 至 `0.14.3`（多源视觉参考搜集、高清编号联系表、局部裁剪以图搜图与 PureRef 目录打包）、`@local/drock-media` 至 `0.1.1`、`billion-context` 至 `0.1.219`，并同步更新 `@local/session-categories` 客户端实现。旧子代理安全默认值的运行插件仍停用，不进入默认计划；过时的停用依赖不分发。
+- [部署模板](scripts/deployment.example.json)：32 个按需路径变量（仅填所选插件需要的字段，`__DSH_SUITE_PREPARED_DIR__` 由 `prepare.mjs` 自动填充）；[外部依赖](scripts/external-dependencies.json)另行准备。
+- [七项便携技能](skills/README.md)：照片建模（含近正视板件拆分）、Tripo 处理、多源与 Pinterest 参考搜集、公司生图、概念建模、工业白模对形、高精度抠图。
 - [可选长期约定](docs/portable-AGENTS.md)：只合并适用规则，不覆盖部署者已有约定。
 
 不分发原 profile、账号、密钥、登录态、私人会话、任务历史、素材、模型权重或个人成果库。生成的 `deployment.json` 和 `scripts/prepared/` 含本机路径，请不要公开提交。第三方代码保留[原许可与声明](third-party/)；未声明许可的本地源码不附加统一开源授权。

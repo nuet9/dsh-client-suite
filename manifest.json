@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "reconciliation": {
-    "sourceProfileBundleCount": 52,
-    "liveEnabledBundleCount": 52,
-    "inventoryBundleCount": 52,
+    "sourceProfileBundleCount": 53,
+    "liveEnabledBundleCount": 53,
+    "inventoryBundleCount": 53,
     "missing": [],
     "extra": [],
     "excludedDisabledProfileDependencies": 7
@@ -16,14 +16,15 @@
       "tripo-model-processing",
       "drock-image",
       "concept-modeling",
-      "industrial-form-match"
+      "industrial-form-match",
+      "high-precision-cutout"
     ],
-    "reason": "Six reviewed portable skill directories and necessary helpers included in skills/. See skills/README.md for manual installation, provenance and limitations."
+    "reason": "Seven reviewed portable skill directories and necessary helpers included in skills/. See skills/README.md for manual installation, provenance and limitations."
   },
   "name": "harness-client-suite",
-  "capturedOn": "2026-11-24",
+  "capturedOn": "2026-12-12",
   "targetHarnessVersion": "0.2.2-rc.5",
-  "snapshotRevision": "2026-11-24-rc5",
+  "snapshotRevision": "2026-12-12-rc5",
   "updatePolicy": "Prepared local sources keep original package versions; compare content SHA-256 as well as version. Reinstall changed source through plugin_manager; never infer same-version contents are unchanged.",
   "excluded": [
     {
@@ -369,9 +370,9 @@
     {
       "name": "billion-context",
       "title": "大上下文压缩与缓存统计",
-      "version": "0.1.216",
+      "version": "0.1.219",
       "kind": "registry-reference",
-      "installTarget": "billion-context@0.1.216",
+      "installTarget": "billion-context@0.1.219",
       "defaultEnabled": true,
       "installationMode": "exact-registry-install"
     },
@@ -501,7 +502,7 @@
       "directory": "plugins/dsh-whale-widget",
       "defaultEnabled": true,
       "installationMode": "local-source-install",
-      "contentSha256": "a7e58648c5b4eea7b4ff0e380699c4d1b402d8ea5dc50156943350fd62cd137d"
+      "contentSha256": "2891ef925d4e2a86a7ffc671a1b801af9f796ff723a65176dc428b48e0f5f6cc"
     },
     {
       "name": "@local/workflow-prompt-library",
@@ -531,7 +532,7 @@
       "directory": "plugins/blender-mcp",
       "defaultEnabled": true,
       "installationMode": "local-source-install",
-      "contentSha256": "1c8af5a767e5f37a4624b9aa972b1bc5c42301fafb5287ed11eab1373b7523bd"
+      "contentSha256": "433435dea157c6892144f4dd57dd272c22f48ccadfc6681254f157671ca41e0b"
     },
     {
       "name": "@local/file-folder-open",
@@ -556,12 +557,12 @@
     {
       "name": "@local/drock-media",
       "title": "公司图片与视频生成",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "kind": "local-source",
       "directory": "plugins/drock-media",
       "defaultEnabled": true,
       "installationMode": "local-source-install",
-      "contentSha256": "e700e89b9e842273f2d99917514769f560902bfba83ef990595dc1136e7e6299"
+      "contentSha256": "bb17bcf837e3218e15676d27fbff01569858405b58287441a7f5596dfb139992"
     },
     {
       "name": "@local/windows-desktop-control",
@@ -571,7 +572,7 @@
       "directory": "plugins/windows-desktop-control",
       "defaultEnabled": true,
       "installationMode": "local-source-install",
-      "contentSha256": "ce2ec44cec3f6be09ad3cb57960b03c0b9d1f930e22176df43f87512543372d1"
+      "contentSha256": "597ede4d6bc697c728625f786cf817c14ad02b64ac45da7b91ee24d0bdbc7358"
     },
     {
       "name": "@local/session-categories",
@@ -581,7 +582,7 @@
       "directory": "plugins/session-categories",
       "defaultEnabled": true,
       "installationMode": "local-source-install",
-      "contentSha256": "081068a1b4ba0d1e29bbdbea71fb1c4d75c4c8afbd6ba77866f02dd698db5ce5"
+      "contentSha256": "64042539cd56f275f3b6241f0a51f20e8321af49f4a750a8ce726fa37bcb36b4"
     },
     {
       "name": "@local/workbuddy-experts",
@@ -680,16 +681,6 @@
       "installationMode": "exact-registry-install"
     },
     {
-      "name": "@local/art-toolbox",
-      "title": "美术工具箱与成果库",
-      "version": "0.13.0",
-      "kind": "local-source",
-      "directory": "plugins/art-toolbox",
-      "defaultEnabled": true,
-      "installationMode": "local-source-install",
-      "contentSha256": "5b02563427b4df29c382de5e6a69e042db98a83495fed4e8cdad9877b50463d6"
-    },
-    {
       "name": "@dsh-local/view-3d6103d7-d022-4183-b4e9-67af87730c58",
       "title": "当前会话技能目录与原说明查看",
       "version": "1.0.0",
@@ -698,6 +689,26 @@
       "defaultEnabled": true,
       "installationMode": "local-source-install",
       "contentSha256": "117d9190335864de88ca97d60fca9ad4f696320628537f9246e691c437a43c0c"
+    },
+    {
+      "name": "@local/funplay-unreal-mcp",
+      "title": "Unreal Engine Funplay MCP（项目级连接）",
+      "version": "1.0.0",
+      "kind": "local-source",
+      "directory": "plugins/funplay-unreal-mcp",
+      "defaultEnabled": true,
+      "installationMode": "local-source-install",
+      "contentSha256": "fa3fe9ab93ac06deaba233ab11aa99bb324c17df9db340d2cc11dbe8abaf07de"
+    },
+    {
+      "name": "@local/art-toolbox",
+      "title": "美术工具箱与成果库",
+      "version": "0.14.3",
+      "kind": "local-source",
+      "directory": "plugins/art-toolbox",
+      "defaultEnabled": true,
+      "installationMode": "local-source-install",
+      "contentSha256": "5f03d25a32f0ce51220c8ba3ab919d98196273f59fc13a39cee763c6656d684f"
     }
   ]
 }

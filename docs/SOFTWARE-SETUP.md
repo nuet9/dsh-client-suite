@@ -1,6 +1,6 @@
 # Windows 软件准备与最小验收
 
-本指南对应套件快照 2026-11-24 与 Harness `0.2.2-rc.5`。先按目标功能安装软件，再生成和审阅插件计划；软件安装器、插件管理器、账号授权和模型下载均由部署者独立确认。本仓库不自动安装任何外部软件。
+本指南对应套件快照 2026-12-12 与 Harness `0.2.2-rc.5`。先按目标功能安装软件，再生成和审阅插件计划；软件安装器、插件管理器、账号授权和模型下载均由部署者独立确认。本仓库不自动安装任何外部软件。
 
 ## 最短准备流程
 
@@ -15,7 +15,7 @@ node scripts/prepare.mjs --config .\deployment.json --plugin '@local/background-
 Get-Content .\scripts\prepared\install-plan.json
 ```
 
-当前 `prepare.mjs` 支持重复 `--plugin`，使用 `feature-inventory.json` 中精确名称（如 `@local/background-browser-control`）。模板目前含 30 项 variables；配置按变量名从 JSON 的 `variables` 读取，未提供时回退到同名环境变量。缺失已选插件必填项时列入 `configurationRequired` 并以退出码 2 结束。脚本只生成带内容哈希的 `scripts/prepared/<slug>-<hash16>/` 插件副本及计划；旧目录保留，仅安装计划更新。审阅后才由部署者调用 Harness `plugin_manager`。插件所需普通 npm 包仅在对应 prepared 子目录运行 `pnpm install --ignore-scripts --config.auto-install-peers=false`；绝不对 Harness profile 执行 pnpm install。清单见 [external-dependencies.json](../scripts/external-dependencies.json)。
+当前 `prepare.mjs` 支持重复 `--plugin`，使用 `feature-inventory.json` 中精确名称（如 `@local/background-browser-control`）。模板目前含 32 项 variables（另含由 `prepare.mjs` 自动填充的 `__DSH_SUITE_PREPARED_DIR__`）；配置按变量名从 JSON 的 `variables` 读取，未提供时回退到同名环境变量。缺失已选插件必填项时列入 `configurationRequired` 并以退出码 2 结束。脚本只生成带内容哈希的 `scripts/prepared/<slug>-<hash16>/` 插件副本及计划；旧目录保留，仅安装计划更新。审阅后才由部署者调用 Harness `plugin_manager`。插件所需普通 npm 包仅在对应 prepared 子目录运行 `pnpm install --ignore-scripts --config.auto-install-peers=false`；绝不对 Harness profile 执行 pnpm install。清单见 [external-dependencies.json](../scripts/external-dependencies.json)。
 
 ## 按功能准备
 
@@ -24,6 +24,7 @@ Get-Content .\scripts\prepared\install-plan.json
 | Harness 与 Node | Windows Desktop Harness `0.2.2-rc.5` 快照；Node 满足 manifest `>=24.9.0`，建议受支持的 Node 24 LTS 更新版 | `node --version`；目标 Harness 中核对插件管理器/工具。该版本信息来自当前运行包 manifest，不承诺其他 DSH 版本或异机兼容 |
 | 浏览器 | Chrome；Playwright MCP 使用独立 profile，后台 Chrome DevTools MCP 使用另一专用 user-data-dir；日常 Chrome 仅按明确授权连接。当前锁定 `@playwright/mcp` 0.0.83、`chrome-devtools-mcp` 1.9.0 | `chrome.exe --version`，CLI `--help`；先在空专用 profile 创建新页。Chrome 最低版、企业策略、扩展登录及实际浏览器 MCP 组合未实机验证，见 [BROWSER-SETUP.md](BROWSER-SETUP.md) |
 | Blender MCP | Blender 与匹配的 Blender MCP add-on；单独 Python 环境安装上游 `blender_mcp`，将 Python 路径和 server 仓库工作目录分别配置。套件启动形态：`python -m blender_mcp.server --host 127.0.0.1 --port 9876` | Python `-m blender_mcp.server --help`（若上游不支持 help，则通过服务器启动日志检查监听）；Blender 内确认 add-on 与服务连接。此端口是套件配置，不是上游默认值；本套件不锁上游 server 发行号，未做连接测试 |
+| Unreal Engine Funplay MCP | 目标机器已安装的 Unreal Engine 5 工程，工程内安装并启用 Funplay MCP Editor 插件 v0.2.0；在部署配置填写目标 Node 路径及该工程生成的 `Saved/FunplayMCP/funplay_mcp_settings.json` | 在 UE 编辑器启用插件后确认设置文件含 `server_enabled: true`、端口与令牌，再在 Harness 中调用只读 `health_status` 验证；不包含 UE 插件二进制或工程令牌，跨版本引擎未在干净机器验证 |
 | Windows MCP | Windows；隔离 Python 环境安装并锁定 `windows-mcp` 依赖，按套件参数 `python -m windows_mcp serve` 配置解释器和包目录 | 运行 `python -m windows_mcp serve` 的启动日志并检查 Harness 工具注册；上游安装布局、版本和实际控制未在此快照验证，参见来源登记 |
 | ComfyUI 与 SUPIR | 独立 ComfyUI 安装、Python、输出目录、所需节点与用户自行取得且许可适用的模型权重。SUPIR 模板使用单独 backend 配置，监听 `127.0.0.1:8199`；示例模型名见模板/补丁，不随套件分发 | 在 ComfyUI 自身 UI/API 查看服务健康与节点、模型清单；再以非付费本地图像做一次受控 smoke test。8199 是此 SUPIR 配置端口，不是 ComfyUI 通用默认值；未在干净机器验证模型组合/GPU 显存 |
 | Tripo 静态模型处理技能 | 本地 Blender 可执行程序；按随包技能说明提供单一静态 GLB 和显式人工审核的分组计划 | 先跑只读 inspect/validate，再处理一份可丢弃副本并比较几何验证报告；不包含在线 Tripo 生成、模型权重或新许可。动画/蒙皮等超出此流程支持范围 |

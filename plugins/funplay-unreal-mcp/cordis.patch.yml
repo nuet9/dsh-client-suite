@@ -1,0 +1,13 @@
+- insert:
+    - id: funplay-unreal-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: funplay_unreal
+        transport: stdio
+        command: '__DSH_SUITE_FUNPLAY_UNREAL_MCP_PATH_27__'
+        args:
+          - '__DSH_SUITE_PREPARED_DIR__/bridge.mjs'
+        failOnStartupError: false
+        reconnect:
+          enabled: true
+          maxAttempts: 10

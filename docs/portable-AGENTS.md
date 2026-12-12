@@ -1,6 +1,6 @@
 # 可迁移的功能约定
 
-这是部署者可选择合并到其工作区 AGENTS.md 的模板，整理日期为 2026-11-24。它只描述本套扩展的操作边界，不自动加载、不修改全局规则，也不替代当前会话的工具 schema、权限和用户指令。环境准备见 [ENVIRONMENT.md](ENVIRONMENT.md)，浏览器准备见 [BROWSER-SETUP.md](BROWSER-SETUP.md)。
+这是部署者可选择合并到其工作区 AGENTS.md 的模板，整理日期为 2026-12-12。它只描述本套扩展的操作边界，不自动加载、不修改全局规则，也不替代当前会话的工具 schema、权限和用户指令。环境准备见 [ENVIRONMENT.md](ENVIRONMENT.md)，浏览器准备见 [BROWSER-SETUP.md](BROWSER-SETUP.md)。
 
 ## 路径和能力发现
 
@@ -32,7 +32,8 @@
 - 美术工具箱任务完成并验证后，用 `art_toolbox report` 回报真实文件及限制；普通会话的同类成果用 `art_toolbox import` 登记。查旧成果先 `repository` 再 `detail`。改版保留原件并关联 `parentId`，归档不冒充文件删除。
 - ComfyUI 工作流用 `comfy_workflows` 保存原始 JSON、来源会话、版本与逐节点调整说明。结构验证不代表效果通过；安装工作流不自动推理或下载模型。停机遇任务忙或队列未知时，不自行强制停止。
 - 公司媒体请求优先 `drock_media`，保持普通聊天模型。按用户数量创建任务，稳定 `requestId` 防重复付费；`generate` 未完成则对同一任务 `wait/status`。插件已有结果预览时不另做第二份预览；提交成功不能报告为生成完成。不要为验收自动付费或静默换默认模型。
-- Pinterest 任务先加载对应技能；使用队列绑定用户授权的目标，研究者只读审图，主所有者串行保存。期限、研究者上限和结果数量以当前技能及工具返回为准，不虚报收藏。
+- 多源参考与 Pinterest 任务先加载 `pinterest-reference-curator`；无登录需求优先 `reference_search`（Yandex/花瓣/ArtStation/Film-Grab）结合高清编号联系表审图与 PureRef 目录打包；Pinterest 图版收藏使用队列绑定用户授权目标，研究者只读审图，主所有者串行保存，期限、研究者上限与结果数量以当前技能及工具返回为准。
+- Unreal Engine Funplay MCP（`@local/funplay-unreal-mcp`）仅连接本地回环地址并读取目标工程 `Saved/FunplayMCP/funplay_mcp_settings.json`；不在公共配置中复制工程令牌，修改场景/蓝图前先用只读健康检查核对目标工程与关卡。
 - WorkBuddy 桥只复用部署者已具备的本地专家资源；配置预览不迁移凭据、不代表连接器已认证，也不自动获得原平台生成额度。
 - 新增、修复、迁移、升级或停用能力后，更新对应专项说明和索引，记录用途、入口、验证范围与限制。不把个人项目、安装流水账、凭据、账号信息或个人维护定时任务写入公共约定。
 - 插件安装和配置用 Harness 正式管理入口；不手改整个 profile，不删除仍被 link 安装引用的源目录。按管理器 `application/nextStep` 决定是否需要完整重开。Host 源码更新不承诺热生效；Client 热更新还取决于匹配源码构建监听和真实客户端加载。

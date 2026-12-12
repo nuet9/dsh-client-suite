@@ -1,6 +1,6 @@
 {
   "name": "@local/art-toolbox",
-  "version": "0.13.0",
+  "version": "0.14.3",
   "private": true,
   "type": "module",
   "description": "Art production workflows and categorized versioned result repositories",
@@ -41,13 +41,15 @@
     "browser-close-v1.ps1",
     "browser-process-v1.ps1",
     "pinterest-queue-v11.js",
+    "reference-contact-sheet-v1.js",
     "browser-dispatch-v1.js",
     "child-handoff-v1.js",
     "comfy-library-schema-v1.js",
     "comfy-library-v1.js",
     "comfy-service-v1.js",
     "comfy-process-v1.ps1",
-    "pinterest-research-v1.js"
+    "pinterest-research-v1.js",
+    "reference-search-v1.js"
   ],
   "dsh": {
     "bundle": {

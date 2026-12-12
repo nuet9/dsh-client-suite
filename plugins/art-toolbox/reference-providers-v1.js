@@ -7,7 +7,7 @@ export function createReferenceRegistry(entries){
   if(typeof entry.label!=='string'||!entry.label.trim())throw Error('Reference provider label is required');
   if(!['connected','unavailable'].includes(entry.status))throw Error('Invalid reference provider status: '+entry.id);
   const caps=entry.capabilities||{};
-  const capabilities=Object.freeze(Object.fromEntries(['search','visualReview','remoteSave','destination'].map(key=>[key,caps[key]===true])));
+  const capabilities=Object.freeze(Object.fromEntries(['search','visualReview','remoteSave','destination','reverseImage','localPack'].map(key=>[key,caps[key]===true])));
   if(entry.status==='connected'&&(typeof entry.taskKind!=='string'||typeof entry.adapter!=='string'||!capabilities.search))throw Error('Connected reference providers require taskKind, adapter, and search capability: '+entry.id);
   if(entry.status==='unavailable'&&(entry.taskKind!==null||entry.adapter!==null||Object.values(capabilities).some(Boolean)))throw Error('Unavailable reference providers cannot declare active operations: '+entry.id);
   const provider=Object.freeze({id:entry.id,label:entry.label,status:entry.status,taskKind:entry.taskKind,adapter:entry.adapter,capabilities});
@@ -26,11 +26,13 @@ export function createReferenceRegistry(entries){
  });
 }
 
-const unavailable={search:false,visualReview:false,remoteSave:false,destination:false};
 export const referenceRegistry=createReferenceRegistry([
- {id:'pinterest',label:'Pinterest',status:'connected',taskKind:'pinterest',adapter:'pinterest-queue-v11',capabilities:{search:true,visualReview:true,remoteSave:true,destination:true}},
- {id:'huaban',label:'花瓣',status:'unavailable',taskKind:null,adapter:null,capabilities:unavailable},
- {id:'yandex',label:'Yandex',status:'unavailable',taskKind:null,adapter:null,capabilities:unavailable}
+ {id:'multi',label:'多源聚合',status:'connected',taskKind:'pinterest',adapter:'reference-search-v1',capabilities:{search:true,visualReview:true,remoteSave:false,destination:false,reverseImage:true,localPack:true}},
+ {id:'yandex',label:'Yandex 以图搜图',status:'connected',taskKind:'pinterest',adapter:'reference-search-v1',capabilities:{search:true,visualReview:true,remoteSave:false,destination:false,reverseImage:true,localPack:true}},
+ {id:'huaban',label:'花瓣',status:'connected',taskKind:'pinterest',adapter:'reference-search-v1',capabilities:{search:true,visualReview:true,remoteSave:false,destination:false,reverseImage:false,localPack:true}},
+ {id:'artstation',label:'ArtStation',status:'connected',taskKind:'pinterest',adapter:'reference-search-v1',capabilities:{search:true,visualReview:true,remoteSave:false,destination:false,reverseImage:false,localPack:true}},
+ {id:'filmgrab',label:'Film-Grab 影视剧照',status:'connected',taskKind:'pinterest',adapter:'reference-search-v1',capabilities:{search:true,visualReview:true,remoteSave:false,destination:false,reverseImage:false,localPack:true}},
+ {id:'pinterest',label:'Pinterest',status:'connected',taskKind:'pinterest',adapter:'pinterest-queue-v11',capabilities:{search:true,visualReview:true,remoteSave:true,destination:true,reverseImage:false,localPack:true}}
 ]);
 export const referenceProviders=referenceRegistry.list();
 export const getReferenceProvider=referenceRegistry.get;

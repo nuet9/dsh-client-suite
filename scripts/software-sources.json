@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "observedOn": "2026-11-24",
+  "observedOn": "2026-12-12",
   "versionStatusDefinitions": {
     "pinned": "Exact value is present in this suite's manifest, template or build script; it is not an upstream support guarantee.",
     "minimum": "Exact compatibility floor read from a manifest; not a recommended forever install target.",
@@ -179,6 +179,14 @@
       "url": "https://www.blender.org/download/",
       "versionStatus": "unverified",
       "basis": "Local static-GLB processing uses Blender; not a Tripo generation SDK or account integration. See skill runner requirements."
+    },
+    {
+      "id": "funplay-unreal-mcp",
+      "name": "Funplay MCP for Unreal Engine",
+      "url": "https://github.com/funplayai/funplay-unreal-mcp",
+      "versionStatus": "pinned",
+      "version": "0.2.0",
+      "basis": "Bundled zero-dependency stdio bridge v0.2.0 (MIT) forwards JSON-RPC to the local Unreal Editor Funplay MCP plugin; target machine must install and enable the matching Editor plugin in its own UE project and supply Saved/FunplayMCP/funplay_mcp_settings.json."
     }
   ]
 }

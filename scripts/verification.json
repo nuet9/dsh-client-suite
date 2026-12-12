@@ -1,10 +1,10 @@
 {
   "passed": true,
-  "bundles": 52,
-  "sourceBundles": 32,
-  "files": 291,
-  "syntaxChecked": 104,
-  "pathTemplateCount": 30,
+  "bundles": 53,
+  "sourceBundles": 33,
+  "files": 298,
+  "syntaxChecked": 108,
+  "pathTemplateCount": 32,
   "failures": [],
   "limits": [
     "Static validation only; no profile installed, no external service or paid generation tested.",

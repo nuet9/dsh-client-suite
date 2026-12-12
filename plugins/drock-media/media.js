@@ -3,6 +3,14 @@ import {upstreamProgress} from './progress.js';
 import {BASE,catalog,defaults,kinds,validateSettings,resolveImageSize} from './catalog.js';
 const hash=a=>createHash('sha256').update(JSON.stringify(a)).digest('hex');
 const terminal=new Set(['completed','failed','submission-unknown','submission-failed','polling-paused','expired']);
+function isRejectedRequest(error){
+ const {http,apiCode,apiMessage}=error;
+ if(http===400||http===422)return true;
+ if(!(http>=200&&http<300))return false;
+ const code=String(apiCode??'');
+ if(/^(?:400|422|(?:InvalidParameter(?:Value)?|MissingParameter|UnsupportedParameter)(?:[.].*)?)$/i.test(code))return true;
+ return /^(?:the parameter [\w.-]+ specified in the request is not valid\b|(?:invalid|unsupported) (?:parameter|resolution)\b)/i.test(apiMessage??'');
+}
 const items=j=>Array.isArray(j?.data)?j.data:Array.isArray(j?.data?.data)?j.data.data:Array.isArray(j?.result?.data)?j.result.data:[];
 const idOf=j=>j.task_id??j.id??j.data?.task_id??j.data?.id;
 const stateOf=j=>String(j.status??j.data?.status??'queued').toLowerCase();
@@ -62,7 +70,7 @@ export class Media{
   const combined=AbortSignal.any([this.controller.signal,...(signal?[signal]:[]),AbortSignal.timeout(body&&kind==='mj'?240000:90000)]);
   const r=await this.s.fetch(BASE+route,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+key,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:combined});
   const text=await r.text();let j;try{j=JSON.parse(text);}catch{throw Error('HTTP '+r.status+'：服务返回非JSON');}
-  if(!r.ok||j.error){let message=String(j.error?.message??j.message??'服务请求失败').split(key).join('[redacted]').slice(0,1500);const code=j.error?.code??j.code;const e=Error('HTTP '+r.status+(code?' / '+code:'')+'：'+message);e.http=r.status;e.apiCode=code;throw e;}return j;
+  if(!r.ok||j.error){let message=String(j.error?.message??j.message??'服务请求失败').split(key).join('[redacted]').slice(0,1500);const code=j.error?.code??j.code;const e=Error('HTTP '+r.status+(code?' / '+code:'')+'：'+message);e.http=r.status;e.apiCode=code;e.apiMessage=message;throw e;}return j;
  }
  async image(value,signal){
   if(typeof value!=='string')throw Error('Invalid reference');if(/^https:\/\//.test(value))return value;
@@ -116,7 +124,9 @@ export class Media{
  }
  async poll(job,signal){
   if(this.active.has(job.requestId))return this.active.get(job.requestId);if(job.status==='submitting'&&!job.taskId&&!job.response){await this.recover(job);return this.publicJob(job);}if(job.status==='completed'||job.status==='failed'||(!job.taskId&&!job.response))return this.publicJob(job);
-  const p=(async()=>{try{if(Date.now()-Date.parse(job.pollingStartedAt??job.createdAt)>24*3600000){job.pollingStartedAt=new Date().toISOString();await this.jobs.put(job.requestId,job);}return await this.consume(job,job.response??await this.api('/'+(job.kind==='video'?'videos':'images')+'/tasks/'+encodeURIComponent(job.taskId),undefined,job.kind,signal),signal);}catch(e){job.error=e.message;job.status=String(e.apiCode)==='1610'?'expired':job.response?'download-retry':'refresh-error';job.updatedAt=new Date().toISOString();await this.jobs.put(job.requestId,job);return this.publicJob(job);}})();this.active.set(job.requestId,p);try{return await p;}finally{this.active.delete(job.requestId);}
+  const p=(async()=>{try{if(Date.now()-Date.parse(job.pollingStartedAt??job.createdAt)>24*3600000){job.pollingStartedAt=new Date().toISOString();await this.jobs.put(job.requestId,job);}return await this.consume(job,job.response??await this.api('/'+(job.kind==='video'?'videos':'images')+'/tasks/'+encodeURIComponent(job.taskId),undefined,job.kind,signal),signal);}catch(e){job.error=e.message;if(String(e.apiCode)==='1610')job.status='expired';
+   else if(job.response)job.status='download-retry';
+   else job.status=isRejectedRequest(e)?'failed':'refresh-error';job.updatedAt=new Date().toISOString();await this.jobs.put(job.requestId,job);return this.publicJob(job);}})();this.active.set(job.requestId,p);try{return await p;}finally{this.active.delete(job.requestId);}
  }
  async tick(){if(this.controller.signal.aborted)return;for(const [,job] of this.jobs.entries())await this.recover(job);const jobs=[...this.jobs.entries()].map(([,j])=>j).filter(j=>(j.taskId||j.response)&&!terminal.has(j.status)&&!this.active.has(j.requestId));for(const j of jobs.slice(0,3)){if(Date.now()-Date.parse(j.pollingStartedAt??j.createdAt)>24*3600000){j.status='polling-paused';j.error='任务超过24小时，自动查询已暂停，可手动刷新';await this.jobs.put(j.requestId,j);continue;}await this.poll(j,this.controller.signal);}}
  async close(){this.controller.abort();await Promise.allSettled([...this.active.values(),this.tail]);}

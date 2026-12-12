@@ -1,7 +1,7 @@
 import {Toolbox as Base,spec as baseSpec,parameters as baseParameters} from './base-v15-concept.js';
 export {baseSpec};
-export const kinds=['material','photo','concept','tripo','procedural','cleanup','library','pinterest'];
-export const labels={material:'Blender材质',concept:'概念建模',photo:'照片建模',tripo:'Tripo模型处理',procedural:'参数化建模',cleanup:'工程整理',library:'资产汇总',pinterest:'Pinterest参考搜集'};
+export const kinds=['material','photo','cutout','concept','tripo','procedural','cleanup','library','pinterest'];
+export const labels={material:'Blender材质',cutout:'高精度抠图',concept:'概念建模',photo:'照片建模',tripo:'Tripo模型处理',procedural:'参数化建模',cleanup:'工程整理',library:'资产汇总',pinterest:'Pinterest参考搜集'};
 export const parameters=structuredClone(baseParameters);
 parameters.properties.action.enum.push('repository','detail','import','archive','continue');
 Object.assign(parameters.properties,{id:{type:'string',description:'Repository entry ID for detail/archive/continue; stable ID for import.'},title:{type:'string',description:'Short searchable result title.'},query:{type:'string',description:'repository: search titles, summaries, tags and file names.'},scope:{type:'string',enum:['all','session'],description:'repository: all sessions by default.'},offset:{type:'integer',minimum:0},limit:{type:'integer',minimum:1,maximum:50},includeArchived:{type:'boolean'},includeThumbnails:{type:'boolean',description:'repository: include small image data for visual browsing; omit for text search.'},archived:{type:'boolean',description:'archive: false restores the entry. Files are never deleted.'},tags:{type:'array',items:{type:'string'}},previewFile:{type:'string',description:'Optional existing PNG/JPG/WebP result preview.'},verification:{type:'string',description:'Actual checks and known limitations; import does not imply verification.'},createdAt:{type:'string'},parentId:{type:'string',description:'import: optional previous version ID.'}});

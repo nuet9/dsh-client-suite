@@ -1,6 +1,6 @@
 # 匹配环境与外部服务
 
-整理日期：2026-11-24。本套件的插件界面、任务路由和文档不自动安装生产软件，不自带外部账号、密钥、模型权重或浏览器登录。本文列出部署者需要自行准备的依赖；Windows 软件清单和短流程见 [SOFTWARE-SETUP.md](SOFTWARE-SETUP.md)，浏览器的配置步骤见 [BROWSER-SETUP.md](BROWSER-SETUP.md)，可选长期约定见 [portable-AGENTS.md](portable-AGENTS.md)。
+整理日期：2026-12-12。本套件的插件界面、任务路由和文档不自动安装生产软件，不自带外部账号、密钥、模型权重或浏览器登录。本文列出部署者需要自行准备的依赖；Windows 软件清单和短流程见 [SOFTWARE-SETUP.md](SOFTWARE-SETUP.md)，浏览器的配置步骤见 [BROWSER-SETUP.md](BROWSER-SETUP.md)，可选长期约定见 [portable-AGENTS.md](portable-AGENTS.md)。
 
 ## 基础环境与路径
 
@@ -13,7 +13,7 @@
 | `${CHROME_EXECUTABLE}`、`${HARNESS_BROWSER_PROFILE}`、`${BACKGROUND_BROWSER_PROFILE}` | 实际 Chrome 和两个独立的非公开 profile 位置 |
 | `${BLENDER_EXECUTABLE}`、`${COMFYUI_ROOT}`、`${COMFYUI_URL}` | 用户自行安装的生产软件与实际服务地址，按功能需要填写 |
 
-`${...}` 是本文说明记号，与发布包源码的 `__DSH_SUITE_*__` 模板 token 不同。套件使用 [prepare.mjs](../scripts/prepare.mjs) 按实际模板的 30 项配置变量写入生成副本；配置字段、所属插件、用途与提示以 [deployment.example.json](../scripts/deployment.example.json) 的 `variables/requirements` 为准。复制该模板到不提交版本库的本地配置文件，填自己的路径；脚本优先读取该文件，再读取同名环境变量。不要把本文 `${...}` 直接写进配置值。PowerShell 实际环境变量使用 `$env:名称`。
+`${...}` 是本文说明记号，与发布包源码的 `__DSH_SUITE_*__` 模板 token 不同。套件使用 [prepare.mjs](../scripts/prepare.mjs) 按实际模板的 32 项配置变量写入生成副本（此外 `__DSH_SUITE_PREPARED_DIR__` 指向当前生成目录，由 `prepare.mjs` 自动填充，无需手动填写）；配置字段、所属插件、用途与提示以 [deployment.example.json](../scripts/deployment.example.json) 的 `variables/requirements` 为准。复制该模板到不提交版本库的本地配置文件，填自己的路径；脚本优先读取该文件，再读取同名环境变量。不要把本文 `${...}` 直接写进配置值。PowerShell 实际环境变量使用 `$env:名称`。
 
 本次确认运行安装包为 `@deepseek-ai/dsh` **0.2.2-rc.5**，Windows Desktop；其安装 manifest 声明 Node `>=24.9.0`。这只确认当前运行包元数据，不证明本套件全部插件在任意版本兼容或异机已安装。早期浏览器/开发记录不替代新版本现场验证。macOS、Linux、容器、远程 Host、企业 Chrome 策略和第二台机器实装未在本次验证。
 
@@ -31,7 +31,7 @@
 
 ## 必要本地技能
 
-套件 [skills 说明](../skills/README.md) 包含 drock-image、photo-modeling-lite、pinterest-reference-curator、tripo-model-processing 的脱敏方法与必要 helper。按白名单提供源代码，不包含私人案例素材、运行缓存或凭据。将需要的完整技能目录手工复制到自己的 `~/.dsh/skills/<技能名>/`，保留相对结构；已有同名目录先比较/备份，再按当前 Harness 方式刷新发现或新建会话，用 `skill` 核对。prepare 只生成插件副本，不会自动安装技能。
+套件 [skills 说明](../skills/README.md) 包含 `drock-image`、`photo-modeling-lite`、`pinterest-reference-curator`、`tripo-model-processing`、`concept-modeling`、`industrial-form-match` 与 `high-precision-cutout` 七项脱敏技能与必要 helper。按白名单提供源代码，不包含私人案例素材、运行缓存或凭据。将需要的完整技能目录手工复制到自己的 `~/.dsh/skills/<技能名>/`，保留相对结构；已有同名目录先比较/备份，再按当前 Harness 方式刷新发现或新建会话，用 `skill` 核对。prepare 只生成插件副本，不会自动安装技能。
 
 drock-image 备用脚本需自己的 `DROCK_IMAGE_API_KEY` 或 `DROCK_IMAGE_API_KEY_FILE`；照片对比可选需要 Pillow；Tripo 的 runner/worker 已随技能提供，必须用 `--blender` 或 `TRIPO_BLENDER_EXECUTABLE` 指定实际 Blender，并对新输入进行视觉分组。技能内脚本运行会生成私人状态/缓存，不能重新打包发布。源技能无独立许可证文件；本套件记录用户授权分发及改编来源，不为第三方软件、API 或素材虚构许可。详见 skills 说明的依赖和验证限制。
 
@@ -45,9 +45,10 @@ drock-image 备用脚本需自己的 `DROCK_IMAGE_API_KEY` 或 `DROCK_IMAGE_API_
 | GitHub CLI | 部署者选择的官方 gh，以及单独的 GitHub 登录和目标仓库权限 | 文档和本地打包不授予创建仓库、推送、Release 或外部发布权限 |
 | 浏览器 | Chrome、Node、匹配 MCP、独立 profile；日常 Chrome 另需用户明确连接授权 | 网站登录、验证码、风控与网络出口可用性；详见浏览器文档 |
 | Blender 制作与 live MCP | 实际 Blender、相匹配的 MCP 插件和 Python server、用户授权的 scene；检查 addon/version/连接端口 | 包含建模提示词不等于已安装 Blender 或生成器；不自带场景、资产库、模型权重 |
+| Unreal Engine Funplay MCP | 独立 Unreal Engine 5 工程及对应版本 Funplay MCP Editor 插件（v0.2.0）；配置目标 Node 路径与工程 `Saved/FunplayMCP/funplay_mcp_settings.json` | 插件仅转发 JSON-RPC 到本地回环端口，不自带 UE 插件二进制或工程令牌；重开工程或未启用插件时连接将返回不可用 |
 | Tripo GLB 处理 | 用户合法提供的 GLB、处理所需 Blender/Python 环境和技能 | 处理现有 GLB 不需要由插件自动请求付费生成；若另外使用 Tripo 生成服务，另行配置账号/密钥 |
 | ComfyUI 控制与工作流库 | 实际 ComfyUI 安装、其 Python/运行器、API 地址、节点、模型与许可 | 工作流 JSON 存在不代表节点和模型齐备；`install` 仅复制工作流，不自动推理或下载 |
-| Pinterest 参考队列 | 专用浏览器及部署者 Pinterest 登录、视觉读图工具、当前会话可用的研究代理 | 无 cookies 搬运；只读候选不等于已收藏；队列要求真实查看图像和唯一写入者 |
+| 多源视觉参考与 Pinterest 队列 | 多源搜集（Yandex/花瓣/ArtStation/Film-Grab）使用 `sharp` 或可选 Python/Pillow（`DSH_SUITE_ART_TOOLBOX_PYTHON_EXECUTABLE`）生成编号联系表，无需登录 Pinterest；Pinterest 队列另需专用浏览器及部署者 Pinterest 登录、视觉读图工具与可用研究代理 | 无 cookies 搬运；只读候选不等于已收藏；第三方站点验证码或风控仍需人工处理或切源 |
 | WorkBuddy 桥 | 部署者自己拥有的本地 WorkBuddy 专家目录、桥声明的 yaml 依赖、需要时另配 MCP 服务 | 不捆绑私人专家资源、源平台凭据或 OAuth；连接器预览不代表连接或付费额度已开通 |
 
 发布套件已处理本机路径、个人启动测试块和相关 fallback；art-toolbox 与会话分类使用声明的普通依赖 `sharp 0.35.5`，原生可选依赖须匹配目标平台，不能依靠作者应用内部的 sharp。Harness 运行时模块位置、ComfyUI 根目录、Windows Program Files、Bash/Blender/Python 路径通过部署模板生成；仍需部署者提供实际外部安装，Windows 进程脚本需要 PowerShell。`${COMFYUI_ROOT}` 是本文说明记号，对应实际模板字段须查 requirements，不能当作插件直接读取的环境变量。Blender server 的 Python 虚拟环境和 add-on 必须匹配，不复制作者虚拟环境。
@@ -75,6 +76,6 @@ API endpoint、模型名、配额和认证方式可能变化，按部署者实�
 
 ## 验证状态和维护
 
-发布套件包含准备脚本、外部依赖清单、当前 30 项部署变量模板和经迁移处理的插件源码。源码清理和模板生成不等于目标电脑安装验证；安装计划不执行 profile 修改，外部软件和付费服务也不会自动安装或测试。已读的 Harness manifest 只证明来源安装版本，历史记录只说明当时对应机器的结果。第二台电脑实装、全版本兼容、真实浏览器登录、完整媒体播放、所有模型/连接器及生产效果仍需部署者按所选功能另验。
+发布套件包含准备脚本、外部依赖清单、当前 32 项部署变量模板和经迁移处理的插件源码。源码清理和模板生成不等于目标电脑安装验证；安装计划不执行 profile 修改，外部软件和付费服务也不会自动安装或测试。已读的 Harness manifest 只证明来源安装版本，历史记录只说明当时对应机器的结果。第二台电脑实装、全版本兼容、真实浏览器登录、完整媒体播放、所有模型/连接器及生产效果仍需部署者按所选功能另验。
 
 升级时保留旧源包、版本和配置备份但不公开凭据，按官方升级指南核对 DSH 服务、工具 schema、Client slot、MCP 参数和内部依赖路径，再跑相关最小验收。回退通过正式管理器停用/卸载对应包，不删除仍被 link 引用的源码，不以删除浏览器 profile 或生产工程代替回退。

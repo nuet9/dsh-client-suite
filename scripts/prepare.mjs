@@ -43,7 +43,9 @@ for(const f of inventory.filter(f=>selected.has(f.name))){
     let data=fs.readFileSync(path.join(source,rel));
     if(/\.(js|mjs|cjs|ts|json|yml|yaml|py|ps1|sh|svg|css)$/.test(rel)){
       const text=data.toString('utf8').replace(/__DSH_SUITE_[A-Z0-9_]+__/g,token=>{
-        const key=token.slice(2,-2),val=readValue(key);
+        const key=token.slice(2,-2);
+        if(key==='DSH_SUITE_PREPARED_DIR') return token;
+        const val=readValue(key);
         if(typeof val!=='string'||!val) throw Error('Missing '+key);
         if(/[\u0000-\u001f'"`]/.test(val)||val.includes('${')||!path.win32.isAbsolute(val)||!/^(?:[A-Za-z]:[/\\]|[/\\]{2})/.test(val)) throw Error(key+': use a single-line absolute Windows path without quotes/backticks');
         return val.replaceAll('\\','/');
@@ -54,14 +56,20 @@ for(const f of inventory.filter(f=>selected.has(f.name))){
     files.push([rel,data]);
   }
   const dest=path.join(output,slug+'-'+hash.digest('hex').slice(0,16));
+  const resolvedFiles=files.map(([rel,data])=>{
+    if(/\.(js|mjs|cjs|ts|json|yml|yaml|py|ps1|sh|svg|css)$/.test(rel)&&data.includes('__DSH_SUITE_PREPARED_DIR__')){
+      return [rel,Buffer.from(data.toString('utf8').replaceAll('__DSH_SUITE_PREPARED_DIR__',dest.replaceAll('\\','/')))];
+    }
+    return [rel,data];
+  });
   if(!fs.existsSync(dest)){
     const stage=fs.mkdtempSync(path.join(output,'.staging-'));
-    for(const [rel,data] of files){
+    for(const [rel,data] of resolvedFiles){
       const target=path.join(stage,rel);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,data,{flag:'wx'});
     }
     fs.renameSync(stage,dest);
   }
-  for(const [rel,data] of files){
+  for(const [rel,data] of resolvedFiles){
     if(!fs.readFileSync(path.join(dest,rel)).equals(data)) throw Error('Prepared bundle differs from release: '+dest+'; preserve installed links and prepare from a fresh release directory.');
   }
   plan.push({name:f.name,version:f.version,contentSha256:f.contentSha256,tool:'plugin_manager',arguments:{action:'install_bundle',target:dest},requiresExplicitAuthorization:true,dependencyPreparation:f.dependencies,updateNote:'A matching version does not prove a matching source. Compare the installed bundle and use only the documented plugin manager path for updates.'});

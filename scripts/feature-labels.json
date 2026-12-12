@@ -52,5 +52,6 @@
  "@local/subagent-native-defaults":"原生子代理默认路由",
  "@drock/dsh-request-stats":"模型请求与缓存用量统计",
  "@local/harness-browser-auth":"专用浏览器官方登录认证",
+ "@local/funplay-unreal-mcp":"Unreal Engine Funplay MCP（项目级连接）",
  "@dsh-local/view-3d6103d7-d022-4183-b4e9-67af87730c58":"当前会话技能目录与原说明查看"
 }

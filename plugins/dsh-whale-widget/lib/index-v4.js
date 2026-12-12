@@ -62,7 +62,7 @@ function maskPath(input) {
   let s = String(input == null ? '' : input)
   try {
     // ⚠️ 顺序要紧：先替换**更长的、更具体的** DSH_HOME，再替换家目录。
-    //    反过来的话 `__DSH_SUITE_DSH_WHALE_WIDGET_USER_HOME__\.dsh\...` 会先被压成 `%USERPROFILE%\.dsh\...`，$DSH_HOME 就再也匹配不到了（探针抓到过）。
+    //    反过来的话 `C:\Users\x\.dsh\...` 会先被压成 `%USERPROFILE%\.dsh\...`，$DSH_HOME 就再也匹配不到了（探针抓到过）。
     if (DSH_HOME) {
       s = s.split(DSH_HOME).join('$DSH_HOME')
       s = s.split(String(DSH_HOME).replace(/\\/g, '/')).join('$DSH_HOME')
