@@ -1,32 +1,36 @@
-# Harness 客户端扩展套件
+# Harness Studio Windows 安装包
 
-面向 **Windows Desktop / DeepSeek Harness 0.2.2-rc.5 / Node.js ≥24.9**（2026-12-12 完整能力快照）。这份套件整理了作者当前使用的扩展、可移植配置和软件环境：会话分类与缩略图、提示词库、美术工具箱（含多源参考搜集 Yandex/花瓣/ArtStation/Film-Grab、Pinterest 队列、ComfyUI 工作流库与成果库）、Unreal Engine Funplay MCP、公司生图/视频、专家入口、主对话与代理对话标签、请求统计，以及文件浏览、浏览器控制、开发、图表和定时任务等功能。
+将 DeepSeek Harness Desktop 0.4.0-rc.1、50 个组件、18 项独立技能和所需基础运行库部署到当前 Windows 用户目录。支持 Windows 10 / 11 x64，首次安装预留 6 GB 可用空间。
 
-- [下载最新正式 Release](https://github.com/nuet9/dsh-client-suite/releases/latest)：选带日期的完整部署 ZIP，不是 GitHub 自动生成的 Source code ZIP。
-- [中文功能操作 PPT](docs/Harness-使用指南.pptx)：标注用户提供的真实入口裁图，其他入口用示意或示例；逐项说明入口、用法、场景和收益。
-- [Windows 软件安装与验收](docs/SOFTWARE-SETUP.md) · [环境与路径](docs/ENVIRONMENT.md) · [浏览器设置](docs/BROWSER-SETUP.md)
+## 一行安装
 
-## 一句话交给 Harness
+打开普通用户的 Windows PowerShell，运行这一行。
 
-> 请从 https://github.com/nuet9/dsh-client-suite/releases/latest 下载并校验 Windows 完整部署包，在我的 Harness 中按 README 部署我需要的功能：先加载 dsh-doc，查本机环境，运行 verify、preflight 和 prepare，只通过 plugin_manager 安装已授权项，不覆盖现有插件配置；缺软件、登录或授权就列出来，不自动跑付费测试。
+```powershell
+& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/nuet9/dsh-client-suite/v2026.12.28/install.ps1' -UseBasicParsing -ErrorAction Stop)))
+```
 
-这是给**已安装 Harness 的代理**的部署指令，不是免确认安装器。代理可以查找本机路径并生成计划；生产软件、账户登录、模型/权重路径和权限因机器而异。部署者自己完成缺项或明确选择跳过。
+安装器下载固定版本，验证 SHA-256，展开离线介质并执行无窗口自检。看到 `Installed and checked` 后双击输出位置的 `Start.cmd`。默认位置是 `%LOCALAPPDATA%\DSH-Studio\040r1-github1`。首次启动时登录自己的账号。
 
-## 预检与安装
+也可以把这一句话交给接收电脑上的 Harness。
 
-1. 对照 Release 的 `SHA256SUMS.txt` 校验 ZIP，解压至长期保留的目录。加载 `dsh-doc`，确认运行版本、profile 与 `plugin_manager`，通过 `load_workspace_dependencies` 取得 Node 路径。
-2. 运行 `node scripts/verify.mjs --no-write`。根据 `scripts/deployment.example.json` 填写本机的 `deployment.json`，按需求提供路径，不填密钥。`node` 指已核实的可执行文件；PowerShell 可用 `& $Node` 代替。
-3. 运行 `node scripts/preflight.mjs --config deployment.json` 检查本机路径，修正缺项后执行 `node scripts/prepare.mjs --config deployment.json`。两者均接受可重复的 `--plugin <完整包名>`；先从不需外部软件的 `@local/session-categories` 试起。退出码 2 表示相应检查有缺项，ASAR 路径留给 Harness 运行时复核。
-4. 审阅 `scripts/prepared/install-plan.json`，只通过正式 `plugin_manager` 安装或启用已授权项。不改写 profile、不替用户批准依赖构建脚本或版本豁免，也不自动覆盖同名不同来源插件。源码版本相同不代表内容相同，更新前查 `contentSha256` 和实际安装来源。按管理器提示重开并做无付费最小验收。
-5. 保留已链接的生成目录。重复准备相同内容会复用对应目录；不同的配置或源码产生新目录，旧链接不会因 prepare 被删除。技能与约定按下文另行安装或合并。
+> 请从 https://github.com/nuet9/dsh-client-suite/releases/tag/v2026.12.28 安装这个 Windows x64 客户端，按首页的一行 PowerShell 命令使用本机用户目录部署，完成自检后告诉我启动入口。
 
-## 发布范围
+## 路径和环境
 
-- [功能清单](feature-inventory.json) · [安装范围](manifest.json)：53 个来源 bundle（33 份源码、2 个内置、11 个官方引用、7 个注册表引用）。较 2026-11-24 快照新增 `@local/funplay-unreal-mcp`（Unreal Engine 项目级 MCP 桥，支持自动解析准备目录内脚本路径），升级 `@local/art-toolbox` 至 `0.14.3`（多源视觉参考搜集、高清编号联系表、局部裁剪以图搜图与 PureRef 目录打包）、`@local/drock-media` 至 `0.1.1`、`billion-context` 至 `0.1.219`，并同步更新 `@local/session-categories` 客户端实现。旧子代理安全默认值的运行插件仍停用，不进入默认计划；过时的停用依赖不分发。
-- [部署模板](scripts/deployment.example.json)：32 个按需路径变量（仅填所选插件需要的字段，`__DSH_SUITE_PREPARED_DIR__` 由 `prepare.mjs` 自动填充）；[外部依赖](scripts/external-dependencies.json)另行准备。
-- [七项便携技能](skills/README.md)：照片建模（含近正视板件拆分）、Tripo 处理、多源与 Pinterest 参考搜集、公司生图、概念建模、工业白模对形、高精度抠图。
-- [可选长期约定](docs/portable-AGENTS.md)：只合并适用规则，不覆盖部署者已有约定。
+- 换盘时，在运行安装命令前将 `STUDIO_DEPLOY_DIR` 设为本地可写目录的绝对路径。安装器将程序、个人数据和启动入口放在该目录，将校验过的启动介质放在同盘、同级的 `.media` 目录。后续双击生成的启动入口会自动找到这两处。
+- `Check.cmd` 进行运行库、插件和配置组合检查。`Settings.cmd` 打开本机路径设置。浏览器自动选择 Chrome 或 Edge，两类自动化浏览器使用独立配置。
+- Node、pnpm、Python、Office 文档库、PyAV、OpenCV、SciPy、Git Bash 和 .NET 桌面运行库随包部署。Blender、ComfyUI、Unreal 和 Painter 使用目标电脑的安装、项目或模型。可在路径设置里补充位置。Blender MCP 需在 Blender 内启用连接。
+- 每位使用者自行配置模型、媒体服务与凭据。公司服务根地址可通过 `mediaOrigin` 填写。账号、浏览器资料、个人会话、项目、付费额度和专有软件许可均由使用者管理。
 
-不分发原 profile、账号、密钥、登录态、私人会话、任务历史、素材、模型权重或个人成果库。生成的 `deployment.json` 和 `scripts/prepared/` 含本机路径，请不要公开提交。第三方代码保留[原许可与声明](third-party/)；未声明许可的本地源码不附加统一开源授权。
+## 随包能力
 
-[静态验收记录](scripts/verification.json)与安装计划测试不代表已在第二台干净的 Windows 机器完成整套安装。浏览器账号操作、MCP 连通性、模型与付费生成均需按功能在目标机器验收。
+包括会话分类和代理标签、任务与时间线、成果物历史、交互图表、命令行开发、媒体侧栏、专用和后台浏览器、美术工具箱、参考搜集、三维建模、视频处理、Office，以及 Blender 和 Unreal 的连接入口。50 项组件包括 15 项内置和 35 项外置。清单另列 4 个原机已有加载故障的组件及原因。桌宠在公开版使用新制作的默认任务结束提示音。 [组件与技能清单](studio/components.json)
+
+## 离线安装与验收
+
+整包可转存给其他电脑，完整解压后双击其 `Start.cmd` 即可离线部署。也可保存同版 `install.ps1` 后用 `-PackagePath` 指向 ZIP。发行页附整包、安装器及 SHA-256 清单。 [下载 Windows 发行包](https://github.com/nuet9/dsh-client-suite/releases/tag/v2026.12.28)
+
+本机使用独立目录完成 PowerShell 5.1 实装，覆盖中文、空格、方括号、模块导入和桌面配置组合。外部服务登录、专业软件联机和付费生成需在目标电脑单独验证。
+
+2026-12-12 及之前的版本按既有 Desktop 安装扩展。仓库根目录的旧扩展源码和准备脚本对应这些历史版本。 [旧版扩展部署说明](https://github.com/nuet9/dsh-client-suite/blob/v2026.12.12/README.md)
